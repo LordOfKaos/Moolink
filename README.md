@@ -147,7 +147,9 @@ themselves once resolved:
   readings through Bluelink (seen on a Kona Electric, which only shows a
   low-pressure warning in the car too). The tyre pressure *warning* still
   works in Moolink. The library logs this expected case as a warning on
-  every poll; it's harmless.
+  every poll. Moolink 0.3.4 and later turn that one warning into a debug
+  message, so it only shows with debug logging on; any other unknown unit
+  still logs a warning.
 
 ## Blueprints
 

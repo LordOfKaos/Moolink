@@ -27,6 +27,7 @@ from .const import (
     default_climate_temperature,
 )
 from .coordinator import MoolinkConfigEntry, MoolinkCoordinator
+from .log_filter import install_tyre_pressure_filter
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -126,6 +127,7 @@ def _resolve_device(
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register integration-wide services."""
+    install_tyre_pressure_filter()
 
     async def start_climate(call: ServiceCall) -> None:
         entry, vehicle_id = _resolve_device(hass, call.data[ATTR_DEVICE_ID])
