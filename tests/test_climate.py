@@ -55,6 +55,7 @@ async def test_usa_uses_fahrenheit_range(
     state = hass.states.get(CLIMATE)
     assert state.attributes["temperature"] is not None
     entity = hass.data["entity_components"]["climate"].get_entity(CLIMATE)
+    assert entity.native_temperature_unit == "°F"
     assert entity.temperature_unit == "°F"
     assert (entity.min_temp, entity.max_temp) == (62.0, 81.0)
 

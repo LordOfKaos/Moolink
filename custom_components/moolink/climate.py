@@ -60,12 +60,6 @@ class MoolinkClimate(MoolinkEntity, ClimateEntity):
     ) -> None:
         """Initialize the climate entity."""
         super().__init__(coordinator, vehicle_id, key)
-        region = coordinator.config_entry.data[CONF_REGION]
-        self._attr_temperature_unit = (
-            UnitOfTemperature.FAHRENHEIT
-            if region == REGION_USA
-            else UnitOfTemperature.CELSIUS
-        )
         allowed = coordinator.temperature_range
         if allowed and len(allowed) > 1:
             self._attr_min_temp = float(allowed[0])
@@ -88,13 +82,26 @@ class MoolinkClimate(MoolinkEntity, ClimateEntity):
         return HVACMode.HEAT_COOL if running else HVACMode.OFF
 
     @property
-    def target_temperature(self) -> float:
+    def native_temperature_unit(self) -> str:
+        """Return the car's unit: Fahrenheit in the USA, Celsius elsewhere."""
+        if self.coordinator.config_entry.data[CONF_REGION] == REGION_USA:
+            return UnitOfTemperature.FAHRENHEIT
+        return UnitOfTemperature.CELSIUS
+
+    @property
+    def native_target_temperature(self) -> float:
         """Return the temperature the next start will use."""
         entry = self.coordinator.config_entry
         return entry.options.get(
             CONF_CLIMATE_TEMPERATURE,
             default_climate_temperature(entry.data[CONF_REGION]),
         )
+
+    # Newer HA releases renamed these to native_* and deprecated the old names;
+    # older ones only read the old names. A class that defines both is served
+    # the native names on new releases, with no deprecation warning.
+    temperature_unit = native_temperature_unit
+    target_temperature = native_target_temperature
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Remember the target; apply it now if climate is already running."""
